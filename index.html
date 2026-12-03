@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SHEYH MARKET — Telegram Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #f4f7f5);
+      --bg-secondary: var(--tg-theme-secondary-bg-color, #e9f0ec);
+      --card: var(--tg-theme-section-bg-color, #ffffff);
+      --text: var(--tg-theme-text-color, #0f172a);
+      --muted: var(--tg-theme-hint-color, #64748b);
+      --accent: #059669;
+      --accent-dark: #047857;
+      --accent-soft: rgba(5, 150, 105, 0.12);
+      --border: rgba(148, 163, 184, 0.25);
+      --danger: #dc2626;
+      --warn: #d97706;
+      --den: #f59e0b;
+      --noch: #4f46e5;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    body.dark {
+      --bg: var(--tg-theme-bg-color, #0b1117);
+      --bg-secondary: var(--tg-theme-secondary-bg-color, #111b24);
+      --card: var(--tg-theme-section-bg-color, #16222d);
+      --text: var(--tg-theme-text-color, #f1f5f9);
+      --muted: var(--tg-theme-hint-color, #94a3b8);
+      --border: rgba(148, 163, 184, 0.16);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 600px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(74px + env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #fff; font-weight: 800; font-size: 16px;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .brand-title { font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700;
+      background: var(--accent-soft); color: var(--accent);
+      border: 1px solid rgba(5, 150, 105, 0.25);
+      cursor: pointer; flex-shrink: 0;
+    }
+    .status-pill.offline { background: rgba(217, 119, 6, 0.14); color: var(--warn); border-color: rgba(217, 119, 6, 0.3); }
+
+    .content { padding: 14px 14px 20px; display: flex; flex-direction: column; gap: 14px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-title { font-weight: 800; font-size: 15px; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .hero-card {
+      background: linear-gradient(135deg, #065f46, #059669);
+      color: #fff;
+      border: none;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.25);
+    }
+    .hero-label { font-size: 12px; opacity: 0.88; font-weight: 600; }
+    .hero-amount { font-size: 26px; font-weight: 900; letter-spacing: -0.5px; margin: 4px 0 8px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; opacity: 0.92; }
+    .hero-chip { background: rgba(255, 255, 255, 0.16); padding: 4px 9px; border-radius: 999px; font-weight: 700; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { font-size: 12px; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .shift-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .shift-btn {
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .shift-btn.active-den { background: rgba(245, 158, 11, 0.16); color: #b45309; border-color: var(--den); }
+    .shift-btn.active-noch { background: rgba(79, 70, 229, 0.16); color: #4338ca; border-color: var(--noch); }
+    body.dark .shift-btn.active-den { color: #fbbf24; }
+    body.dark .shift-btn.active-noch { color: #a5b4fc; }
+
+    .btn {
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.08s ease, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #fff; width: 100%; }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(220, 38, 38, 0.12); color: var(--danger); border: 1px solid rgba(220, 38, 38, 0.3); }
+    .btn-sm { min-height: 36px; padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+
+    .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .report-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 8px;
+      border-radius: 8px; font-size: 11px; font-weight: 800;
+    }
+    .badge-den { background: rgba(245, 158, 11, 0.15); color: #b45309; }
+    .badge-noch { background: rgba(79, 70, 229, 0.15); color: #4338ca; }
+    body.dark .badge-den { color: #fbbf24; }
+    body.dark .badge-noch { color: #a5b4fc; }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .stat-label { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .stat-val { font-size: 15px; font-weight: 900; margin-top: 2px; }
+
+    .month-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .month-table th, .month-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    .month-table th:first-child, .month-table td:first-child { text-align: left; font-weight: 700; }
+    .month-table th { color: var(--muted); font-size: 11px; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 30;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: space-around;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .nav-item {
+      flex: 1;
+      min-height: 52px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      border-radius: 12px;
+    }
+    .nav-item.active { color: var(--accent); background: var(--accent-soft); }
+    .nav-ico { font-size: 18px; line-height: 1; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(15, 23, 42, 0.58);
+      display: flex; align-items: flex-end; justify-content: center;
+      padding: 12px;
+    }
+    .modal-card {
+      width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+      background: var(--card); color: var(--text);
+      border-radius: 20px; padding: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .toast {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+      z-index: 60; background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      max-width: 90vw; text-align: center;
+    }
+
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .given-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 10px; border-radius: 10px;
+      background: var(--bg); border: 1px solid var(--border);
+      font-size: 12px; font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- AUTH SCREEN -->
+  <div id="auth-screen" class="app-shell hidden">
+    <div class="content" style="padding-top: 28px;">
+      <div class="hero-card" style="text-align:center;">
+        <div style="font-size:28px;margin-bottom:4px;">🏪</div>
+        <div style="font-size:20px;font-weight:900;">SHEYH MARKET</div>
+        <div class="hero-label">Telegram Mini App • Real-vaqt &amp; Arxiv Tizimi</div>
+        <div style="margin-top:10px;" class="hero-meta" id="tg-user-badge"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" id="auth-title">Tizimga kirish</h3>
+        <div id="auth-setup-note" class="muted" style="margin-bottom:12px;"></div>
+
+        <div id="auth-boss-name-wrap" class="field hidden">
+          <label>Boshliq ismi</label>
+          <input id="auth-boss-name" type="text" placeholder="Masalan: Azizbek" />
+        </div>
+        <div class="field">
+          <label>Login</label>
+          <input id="auth-login" type="text" placeholder="admin yoki xodim logini" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label>Parol</label>
+          <input id="auth-password" type="password" placeholder="••••••" autocomplete="current-password" />
+        </div>
+        <div id="auth-error" style="color:var(--danger);font-size:12px;font-weight:700;margin-bottom:8px;" class="hidden"></div>
+        <button id="auth-submit-btn" class="btn btn-primary" onclick="handleAuthSubmit()">Kirish</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔄 Android bazasini ulash (ixtiyoriy)</div>
+        <p class="muted" style="margin:0 0 10px;">
+          Agar Android ilovangizda allaqachon xodimlar va bulut server sozlangan bo‘lsa, shu yerdan JSON zaxirani yuklang yoki Bulut URL ni ulang:
+        </p>
+        <div class="grid-2">
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            📥 JSON Yuklash
+            <input type="file" accept=".json,application/json" style="display:none;" onchange="handleBackupFileImport(event)" />
+          </label>
+          <button class="btn btn-outline btn-sm" onclick="openCloudPrompt()">☁️ Bulut URL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="main-app" class="app-shell hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">SM</div>
+        <div style="min-width:0;">
+          <div class="brand-title" id="top-market-name">SHEYH MARKET</div>
+          <div class="brand-sub" id="top-user-sub">Boshliq • Online</div>
+        </div>
+      </div>
+      <button id="sync-badge" class="status-pill" onclick="syncNow(true)">● Sinxron</button>
+    </header>
+
+    <main id="tab-content" class="content"></main>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="calculator" onclick="switchTab('calculator')">
+        <span class="nav-ico">🧮</span><span>Hisobot</span>
+      </button>
+      <button class="nav-item" data-tab="history" onclick="switchTab('history')">
+        <span class="nav-ico">📋</span><span>Tarix</span>
+      </button>
+      <button class="nav-item" data-tab="analytics" onclick="switchTab('analytics')">
+        <span class="nav-ico">📊</span><span>Tahlil</span>
+      </button>
+      <button class="nav-item" data-tab="employees" id="nav-employees" onclick="switchTab('employees')">
+        <span class="nav-ico">👥</span><span>Xodimlar</span>
+      </button>
+      <button class="nav-item" data-tab="settings" onclick="switchTab('settings')">
+        <span class="nav-ico">⚙️</span><span>Sozlama</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- RECEIPT / PNG MODAL -->
+  <div id="receipt-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeReceiptModal()">
+    <div class="modal-card">
+      <div class="row-between" style="margin-bottom:10px;">
+        <strong style="font-size:15px;">🧾 Chek va PNG Eksport</strong>
+        <button class="btn btn-outline btn-sm" onclick="closeReceiptModal()">Yopish</button>
+      </div>
+      <canvas id="receipt-canvas" style="width:100%;border-radius:12px;border:1px solid var(--border);margin-bottom:10px;"></canvas>
+      <div class="grid-2">
+        <button class="btn btn-primary btn-sm" onclick="downloadReceiptPng()">🖼 PNG Saqlash</button>
+        <button class="btn btn-outline btn-sm" onclick="copyReceiptText()">📋 Matn Nusxalash</button>
+      </div>
+      <pre id="receipt-text-preview" style="margin:10px 0 0;padding:10px;border-radius:12px;background:var(--bg);font-size:11px;white-space:pre-wrap;border:1px solid var(--border);"></pre>
+    </div>
+  </div>
+
+  <script src="./archive-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
